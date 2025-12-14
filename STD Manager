@@ -1,0 +1,186 @@
+# Student Manager (Simple Mini Project)
+# Features: Add, View, Update, Delete, Search, Save/Load (JSON)
+# Run: python student_manager.py
+
+import json
+import os
+
+DATA_FILE = "students.json"
+
+students = []  # list of dicts: {"id": "...", "name": "...", "age": 0, "course": "..."}
+
+def load_data():
+    global students
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                students = json.load(f)
+            if not isinstance(students, list):
+                students = []
+        except:
+            students = []
+
+def save_data():
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(students, f, indent=2)
+
+def pause():
+    input("\nPress Enter to continue...")
+
+def print_header(title):
+    print("\n" + "=" * 45)
+    print(title)
+    print("=" * 45)
+
+def find_by_id(sid):
+    for i in range(len(students)):
+        if students[i]["id"] == sid:
+            return i
+    return -1
+
+def add_student():
+    print_header("ADD STUDENT")
+
+    sid = input("Student ID: ").strip()
+    if sid == "":
+        print("ID cannot be empty.")
+        return
+
+    if find_by_id(sid) != -1:
+        print("This ID already exists.")
+        return
+
+    name = input("Name: ").strip()
+    if name == "":
+        print("Name cannot be empty.")
+        return
+
+    age_str = input("Age: ").strip()
+    if not age_str.isdigit():
+        print("Age must be a number.")
+        return
+    age = int(age_str)
+
+    course = input("Course: ").strip()
+    if course == "":
+        course = "Not set"
+
+    students.append({"id": sid, "name": name, "age": age, "course": course})
+    save_data()
+    print("✅ Student added!")
+
+def view_students():
+    print_header("ALL STUDENTS")
+    if len(students) == 0:
+        print("No students found.")
+        return
+
+    print("{:<10} {:<20} {:<5} {:<15}".format("ID", "Name", "Age", "Course"))
+    print("-" * 45)
+    for s in students:
+        print("{:<10} {:<20} {:<5} {:<15}".format(s["id"], s["name"], s["age"], s["course"]))
+
+def update_student():
+    print_header("UPDATE STUDENT")
+    sid = input("Enter Student ID to update: ").strip()
+    idx = find_by_id(sid)
+    if idx == -1:
+        print("Student not found.")
+        return
+
+    s = students[idx]
+    print("Leave blank to keep old value.")
+
+    new_name = input("New Name (" + s["name"] + "): ").strip()
+    if new_name != "":
+        s["name"] = new_name
+
+    new_age = input("New Age (" + str(s["age"]) + "): ").strip()
+    if new_age != "":
+        if new_age.isdigit():
+            s["age"] = int(new_age)
+        else:
+            print("Age not updated (invalid).")
+
+    new_course = input("New Course (" + s["course"] + "): ").strip()
+    if new_course != "":
+        s["course"] = new_course
+
+    students[idx] = s
+    save_data()
+    print("✅ Student updated!")
+
+def delete_student():
+    print_header("DELETE STUDENT")
+    sid = input("Enter Student ID to delete: ").strip()
+    idx = find_by_id(sid)
+    if idx == -1:
+        print("Student not found.")
+        return
+
+    confirm = input("Are you sure? (y/n): ").strip().lower()
+    if confirm == "y":
+        students.pop(idx)
+        save_data()
+        print("✅ Student deleted!")
+    else:
+        print("Cancelled.")
+
+def search_student():
+    print_header("SEARCH STUDENT")
+    key = input("Search by name or ID: ").strip().lower()
+    if key == "":
+        print("Empty search.")
+        return
+
+    found = []
+    for s in students:
+        if key in s["id"].lower() or key in s["name"].lower():
+            found.append(s)
+
+    if len(found) == 0:
+        print("No matches found.")
+        return
+
+    print("{:<10} {:<20} {:<5} {:<15}".format("ID", "Name", "Age", "Course"))
+    print("-" * 45)
+    for s in found:
+        print("{:<10} {:<20} {:<5} {:<15}".format(s["id"], s["name"], s["age"], s["course"]))
+
+def main_menu():
+    load_data()
+    while True:
+        print_header("STUDENT MANAGER")
+        print("1. Add Student")
+        print("2. View Students")
+        print("3. Update Student")
+        print("4. Delete Student")
+        print("5. Search Student")
+        print("6. Exit")
+
+        choice = input("\nChoose (1-6): ").strip()
+
+        if choice == "1":
+            add_student()
+            pause()
+        elif choice == "2":
+            view_students()
+            pause()
+        elif choice == "3":
+            update_student()
+            pause()
+        elif choice == "4":
+            delete_student()
+            pause()
+        elif choice == "5":
+            search_student()
+            pause()
+        elif choice == "6":
+            print("Bye 👋")
+            break
+        else:
+            print("Invalid choice.")
+            pause()
+
+if __name__ == "__main__":
+    main_menu()
